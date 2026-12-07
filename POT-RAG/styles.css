@@ -128,8 +128,7 @@ summary::-webkit-details-marker {display:none}
 .benchmark-table thead th:not(:first-child),.benchmark-table td {text-align:right}
 .benchmark-table thead th:first-child,.benchmark-table th[scope=row] {position:sticky;left:0;z-index:1}
 .benchmark-table th[scope=row] {background:#fff}
-.benchmark-table .backbone-row th {color:#53436f;background:#f4f0f8;padding-block:.42rem;font-size:.88rem;font-weight:710;text-align:left}
-.benchmark-table .backbone-row span {position:sticky;left:.65rem;white-space:nowrap}
+.benchmark-table tbody + tbody tr:first-child > * {border-top:1px solid #cfc6dc}
 .benchmark-table .project-row th,.benchmark-table .project-row td {background:#f4eefb}
 .benchmark-table .project-row th {color:var(--accent);font-weight:690}
 .benchmark-table .project-row td:last-child {color:var(--accent)}
