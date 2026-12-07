@@ -135,6 +135,13 @@ function updateCurrentSection() {
   sectionTargets.forEach((section, index) => {
     if (sectionLinks[index].getClientRects().length && section.getBoundingClientRect().top <= activationLine) active = index;
   });
+  const targetIndex = sectionLinks.findIndex(link => link.hash === location.hash);
+  const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+  if (atPageEnd && targetIndex >= 0) {
+    // Near the footer, a section may be visible even if it cannot scroll to the top.
+    const bounds = sectionTargets[targetIndex].getBoundingClientRect();
+    if (bounds.top < window.innerHeight && bounds.bottom > 0) active = targetIndex;
+  }
   sectionLinks.forEach((link, index) => {
     if (index === active) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");

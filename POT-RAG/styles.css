@@ -106,11 +106,9 @@ summary::-webkit-details-marker {display:none}
 .disclosure[open]>summary::after {background-size:9px 1px,0 0}
 .disclosure[open]>.reading {padding:.1rem 0 .32rem}
 .framework {max-width:780px;margin:1.25rem auto}
-.framework img,.transport img {width:100%;height:auto}
+.framework img {width:100%;height:auto}
 .method-steps {display:grid;gap:.58rem;padding-inline-start:1.25rem}
 .method-steps strong {color:var(--ink);font-weight:680}
-.transport figure {padding:.4rem 0}
-.transport figcaption {color:var(--muted);font-size:.9rem;margin-top:.5rem}
 
 .duration-options {display:flex;flex-wrap:wrap;gap:.25rem;margin:1rem 0 .5rem}
 .duration-options button {min-height:36px;padding:.3rem .72rem;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted);font-size:.88rem}
@@ -118,10 +116,6 @@ summary::-webkit-details-marker {display:none}
 .duration-options button:hover {border-color:var(--accent);color:var(--accent)}
 [data-rank-panel] {padding-top:.35rem}
 .result-note {margin-top:.85rem;font-size:.9rem}
-.result-figure {margin-top:1rem}
-.result-figure img {width:100%;height:auto}
-.result-figure figcaption {color:var(--muted);font-size:.9rem;margin-top:.6rem}
-.exposure-figure {max-width:680px;margin-inline:auto}
 .data-table {width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;margin-top:1rem}
 .data-table caption {text-align:left;font-weight:680;padding:0 0 .4rem}
 .data-table caption span {color:var(--muted);font-size:.84rem;font-weight:450;margin-left:.4rem;white-space:nowrap}
@@ -129,7 +123,7 @@ th,td {padding:.6rem .15rem;border-block-start:1px solid var(--line)}
 thead th {color:var(--muted);font-size:.88rem;font-weight:620}
 tbody th {font-weight:620}
 th:not(:first-child),td {text-align:right}
-.comparison-table th:last-child,.comparison-table td:last-child,.ablation-table tbody tr:last-child {color:var(--accent)}
+.comparison-table th:last-child,.comparison-table td:last-child {color:var(--accent)}
 .data-table td strong {font-weight:680}
 
 .site-footer {background:radial-gradient(ellipse at 50% 10%,#302447 0%,#1a1524 61%);color:#f6f3ff}
@@ -154,7 +148,6 @@ th:not(:first-child),td {text-align:right}
   .toc nav {display:flex;flex-wrap:wrap;border:0;gap:.2rem .8rem}
   .toc a {margin:0;border:0;border-bottom:2px solid transparent;padding:.48rem .12rem;font-size:.84rem}
   .toc [aria-current=location] {border-bottom-color:var(--accent)}
-  .toc .toc-metric {display:none}
   main [id] {scroll-margin-top:3.35rem}
 }
 @media(max-width:580px) {

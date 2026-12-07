@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://POT-RAG.github.io/POT-RAG/">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=research-sections">
-  <script src="project.js?v=research-sections" defer></script>
+  <link rel="stylesheet" href="styles.css?v=core-results">
+  <script src="project.js?v=core-results" defer></script>
   <title>POT-RAG: Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation</title>
 </head>
 <body>
@@ -33,10 +33,6 @@
         <a href="#abstract">Abstract</a>
         <a href="#method">Method</a>
         <a href="#results">VBench-Long</a>
-        <a class="toc-metric" href="#alignment">Text–Video Alignment</a>
-        <a class="toc-metric" href="#consistency">Temporal Consistency</a>
-        <a class="toc-metric" href="#exposure">Exposure Quality</a>
-        <a class="toc-metric" href="#ablation">Ablation Studies</a>
       </nav>
     </aside>
 
@@ -96,10 +92,6 @@
             <li><strong>Keep distinct evidence.</strong> Use the peak row-normalized transport probability to split source patches. Keep patches below the confidence quantile as residual tokens, and update the virtual frame with a load-normalized aggregation of the remaining patches.</li>
             <li><strong>Retrieve relevant history.</strong> Concatenate the initial anchor, residual tokens, and final virtual frame. Mean-pool, project with the frozen autoencoder's linear layer, and normalize the query. Rank eligible evicted frames by cosine similarity and reuse their cached key-value representations.</li>
           </ol>
-          <details class="transport disclosure">
-            <summary>Spatial transport maps</summary>
-            <figure><img src="assets/transport.webp" width="1500" height="606" alt="Transport maps showing how patches correspond across consecutive frames" loading="lazy"><figcaption>Warmer colors indicate higher relative transport mass at the selected anchor region.</figcaption></figure>
-          </details>
         </div>
       </details>
 
@@ -149,64 +141,6 @@
               </table>
           </div>
           <p class="reading result-note">Average rank is the mean across six metrics, using average-tie handling within each backbone and comparison set. Compare the methods within each row.</p>
-        </div>
-      </details>
-
-      <details class="section result-section" id="alignment">
-        <summary><h2>Text–Video Alignment</h2></summary>
-        <div class="section-content">
-          <p class="reading">We divide each 30-second generation into six 5-second intervals and compare the video frames with the fixed prompt using CLIP ViT-B/32. POT-RAG improves the mean score on all three backbones. Each improvement is also present in the final interval.</p>
-          <table class="data-table comparison-table">
-            <caption>Average CLIP score <span>Higher is better</span></caption>
-            <thead><tr><th scope="col">Backbone</th><th scope="col">LongLive-RAG</th><th scope="col">POT-RAG</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Self-Forcing</th><td>32.13</td><td><strong>32.23</strong></td></tr>
-              <tr><th scope="row">LongLive</th><td>32.71</td><td><strong>32.82</strong></td></tr>
-              <tr><th scope="row">Causal-Forcing</th><td>31.94</td><td><strong>31.97</strong></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
-
-      <details class="section result-section" id="consistency">
-        <summary><h2>Temporal Consistency</h2></summary>
-        <div class="section-content">
-          <p class="reading">In the examples below, POT-RAG generally produces lower adjacent-frame RGB distances than LongLive-RAG. The smaller differences suggest smoother transitions in these clips.</p>
-          <figure class="result-figure">
-            <a href="assets/frame-differences.webp"><img src="assets/frame-differences.webp" width="1700" height="299" alt="Adjacent-frame RGB distance curves for POT-RAG and LongLive-RAG for three example videos" loading="lazy"></a>
-            <figcaption>Adjacent-frame RGB distances for two 30-second examples and one 60-second example.</figcaption>
-          </figure>
-        </div>
-      </details>
-
-      <details class="section result-section" id="exposure">
-        <summary><h2>Exposure Quality</h2></summary>
-        <div class="section-content">
-          <p class="reading">Qwen3-VL-8B-Instruct scores video exposure on a 0–5 scale. POT-RAG improves on LongLive-RAG in five of six settings and ties in the remaining setting. At 60 seconds, the score rises from 4.60 to 4.85 on Self-Forcing and from 3.70 to 4.05 on Causal-Forcing.</p>
-          <figure class="result-figure exposure-figure">
-            <a href="assets/exposure-scores.webp"><img src="assets/exposure-scores.webp" width="1000" height="600" alt="Exposure scores for LongLive-RAG and POT-RAG at 30 and 60 seconds on three backbones" loading="lazy"></a>
-            <figcaption>Exposure scores for 30- and 60-second generations. Higher is better.</figcaption>
-          </figure>
-        </div>
-      </details>
-
-      <details class="section result-section" id="ablation">
-        <summary><h2>Ablation Studies</h2></summary>
-        <div class="section-content">
-          <p class="reading">The LongLive ablation compares how different query aggregation choices affect average rank. The full method combines sequential patch fusion with temporal cost scaling and has the lowest average rank among the tested variants.</p>
-          <table class="data-table ablation-table">
-            <caption>Query aggregation on LongLive <span>Lower is better</span></caption>
-            <thead><tr><th scope="col">Variant</th><th scope="col">Average rank</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Baseline (LongLive-RAG)</th><td>4.83</td></tr>
-              <tr><th scope="row">Mean Pooling</th><td>4.83</td></tr>
-              <tr><th scope="row">Single-Pass OT</th><td>2.67</td></tr>
-              <tr><th scope="row">Sequential OT</th><td>3.83</td></tr>
-              <tr><th scope="row">Temporal OT</th><td>3.00</td></tr>
-              <tr><th scope="row">POT-RAG</th><td><strong>1.83</strong></td></tr>
-            </tbody>
-          </table>
-          <p class="reading result-note">The preferred fusion-window length varies by backbone. We use four completed latent frames as the shared default.</p>
         </div>
       </details>
     </main>
