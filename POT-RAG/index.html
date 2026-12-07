@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://POT-RAG.github.io/POT-RAG/">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=paper-layout">
-  <script src="project.js?v=paper-layout" defer></script>
+  <link rel="stylesheet" href="styles.css?v=research-sections">
+  <script src="project.js?v=research-sections" defer></script>
   <title>POT-RAG: Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation</title>
 </head>
 <body>
@@ -25,94 +25,201 @@
     </div>
   </header>
 
-  <main id="main" class="wrap">
-    <header class="paper-header">
-      <h1><span>POT-RAG:</span> Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation</h1>
-      <p class="authors"><span>Zhizun Zeng<sup>1</sup></span><span>Dongsheng Wang<sup>1</sup></span><span>Dandan Guo<sup>2</sup></span><span>Miaoge Li<sup>3</sup></span></p>
-      <p class="affiliations"><span><sup>1</sup> Shenzhen University</span><span><sup>2</sup> Jilin University</span><span><sup>3</sup> Hong Kong Polytechnic University</span></p>
-    </header>
+  <div class="page-layout">
+    <aside class="toc">
+      <nav aria-label="On this page">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#comparisons">Comparisons</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">VBench-Long</a>
+        <a class="toc-metric" href="#alignment">Text–Video Alignment</a>
+        <a class="toc-metric" href="#consistency">Temporal Consistency</a>
+        <a class="toc-metric" href="#exposure">Exposure Quality</a>
+        <a class="toc-metric" href="#ablation">Ablation Studies</a>
+      </nav>
+    </aside>
 
-    <details class="section comparison-section" id="comparisons" open>
-      <summary><h2>Video Comparisons</h2></summary>
-      <div class="section-content comparison-content">
-        <div class="video-toolbar">
-          <div class="example-options" role="group" aria-label="Video example">
-            <button type="button" data-example="corgi" aria-pressed="true">Corgi <span>45s</span></button>
-            <button type="button" data-example="chef" aria-pressed="false">Chef <span>60s</span></button>
-          </div>
-        </div>
-        <div class="video-stage">
-          <video id="comparison-video" controls playsinline preload="none" poster="assets/corgi-comparison.webp" aria-label="Side-by-side comparison of LongLive-RAG and POT-RAG" src="assets/corgi-comparison.mp4"></video>
-        </div>
-        <div class="playback" hidden>
-          <button type="button" id="video-toggle" class="playback-toggle"><span class="play-symbol" aria-hidden="true"></span><span id="video-toggle-label">Play video</span></button>
-          <input id="seek" type="range" min="0" max="45" step="0.1" value="0" aria-label="Seek comparison video">
-          <output id="timecode" for="seek">0:00 / 0:45</output>
-        </div>
-        <div class="prompt-nav" id="prompt-nav" aria-label="Jump to a prompt segment"></div>
-        <p id="video-status" class="video-status" role="status" hidden></p>
-        <details class="comparison-notes disclosure">
-          <summary>Comparison notes</summary>
-          <div class="reading">
-            <p>Both methods use the Causal-Forcing backbone. The left video is LongLive-RAG, labeled Original RAG in the clip. The right video is POT-RAG.</p>
-            <p id="scene-description">Beach, snowy forest, then a navy coat.</p>
-          </div>
-        </details>
-        <noscript><p class="reading"><a href="assets/corgi-comparison.mp4">Open the corgi comparison</a> · <a href="assets/chef-comparison.mp4">Open the chef comparison</a></p></noscript>
-      </div>
-    </details>
+    <main id="main">
+      <header id="overview" class="paper-header">
+        <h1><span>POT-RAG:</span> Patch-Level Optimal Transport for <span class="title-compound">Retrieval-Augmented</span> Long Video Generation</h1>
+        <p class="authors"><span>Zhizun Zeng<sup>1</sup></span><span>Dongsheng Wang<sup>1</sup></span><span>Dandan Guo<sup>2</sup></span><span>Miaoge Li<sup>3</sup></span></p>
+        <p class="affiliations"><span><sup>1</sup> Shenzhen University</span><span><sup>2</sup> Jilin University</span><span><sup>3</sup> Hong Kong Polytechnic University</span></p>
+      </header>
 
-    <details class="section" id="abstract">
-      <summary><h2>Abstract</h2></summary>
-      <div class="section-content reading">
-        <p>Long videos need a way to recall details after earlier frames leave the attention window. POT-RAG combines spatial patches across recent latent frames to build a query for historical retrieval. It uses optimal transport to align recurring details with an evolving anchor and retains low-confidence patches as separate evidence. The resulting query retrieves relevant frames while keeping both the video generator and the retrieval encoder frozen.</p>
-      </div>
-    </details>
-
-    <details class="section" id="method">
-      <summary><h2>Method</h2></summary>
-      <div class="section-content">
-        <p class="reading">POT-RAG builds a retrieval query from recent frames before searching the evicted history.</p>
-        <figure class="framework">
-          <a href="assets/framework.webp" aria-label="Open the full-resolution POT-RAG framework diagram"><img src="assets/framework.webp" width="1700" height="1429" alt="Diagram of progressive patch transport, residual selection, and retrieval from historical frames" loading="lazy"></a>
-        </figure>
-        <ol class="method-steps reading">
-          <li><strong>Align recent patches.</strong> Use the oldest frame in a short window as the anchor and match later patches in order with temporally scaled optimal transport.</li>
-          <li><strong>Keep distinct evidence.</strong> Merge high-confidence matches into a virtual frame and retain low-confidence patches as separate tokens.</li>
-          <li><strong>Retrieve relevant history.</strong> Pool and project the anchor, residuals, and updated frame, then retrieve historical frames by cosine similarity.</li>
-        </ol>
-        <details class="transport disclosure">
-          <summary>Spatial transport maps</summary>
-          <figure><img src="assets/transport.webp" width="1500" height="606" alt="Transport maps showing how patches correspond across consecutive frames" loading="lazy"><figcaption>Warmer colors indicate higher relative transport mass at the selected anchor region.</figcaption></figure>
-        </details>
-      </div>
-    </details>
-
-    <details class="section" id="results">
-      <summary><h2>Results</h2></summary>
-      <div class="section-content">
-        <p class="reading">We evaluate on 128 MovieGenBench prompts with VBench-Long. At 120 seconds, POT-RAG achieves the best average rank among the tested methods on LongLive and Causal-Forcing.</p>
-        <div class="results-card">
-          <div class="results-top">
-            <h3>Average rank <span>Lower is better</span></h3>
-            <div class="duration-options" role="group" aria-label="Generation length">
-              <button type="button" data-duration="30" aria-pressed="true">30s</button><button type="button" data-duration="60" aria-pressed="false">60s</button><button type="button" data-duration="120" aria-pressed="false">120s</button>
+      <details class="section comparison-section" id="comparisons" open>
+        <summary><h2>Video Comparisons</h2></summary>
+        <div class="section-content comparison-content">
+          <div class="video-toolbar">
+            <div class="example-options" role="group" aria-label="Video example">
+              <button type="button" data-example="corgi" aria-pressed="true">Corgi <span>45s</span></button>
+              <button type="button" data-example="chef" aria-pressed="false">Chef <span>60s</span></button>
             </div>
           </div>
-          <table>
-            <caption class="sr-only" id="rank-caption">Average rank for 30-second generation</caption>
+          <div class="video-stage">
+            <video id="comparison-video" controls playsinline preload="none" poster="assets/corgi-comparison.webp" aria-label="Side-by-side comparison of LongLive-RAG and POT-RAG" src="assets/corgi-comparison.mp4"></video>
+          </div>
+          <div class="playback" hidden>
+            <button type="button" id="video-toggle" class="playback-toggle"><span class="play-symbol" aria-hidden="true"></span><span id="video-toggle-label">Play video</span></button>
+            <input id="seek" type="range" min="0" max="45" step="0.1" value="0" aria-label="Seek comparison video">
+            <output id="timecode" for="seek">0:00 / 0:45</output>
+          </div>
+          <div class="prompt-nav" id="prompt-nav" aria-label="Jump to a prompt segment"></div>
+          <p id="video-status" class="video-status" role="status" hidden></p>
+          <details class="comparison-notes disclosure">
+            <summary>Comparison notes</summary>
+            <div class="reading">
+              <p>Both videos use the Causal-Forcing backbone and switch prompts during generation. The left panel shows LongLive-RAG, labeled Original RAG in the videos. The right panel shows POT-RAG.</p>
+              <p id="scene-description">A corgi walks on a sunny beach, passes behind a pine tree as snow begins, then wears a navy coat.</p>
+            </div>
+          </details>
+          <noscript><p class="reading"><a href="assets/corgi-comparison.mp4">Open the corgi comparison</a> · <a href="assets/chef-comparison.mp4">Open the chef comparison</a></p></noscript>
+        </div>
+      </details>
+
+      <details class="section" id="abstract">
+        <summary><h2>Abstract</h2></summary>
+        <div class="section-content reading">
+          <p>Retrieval-augmented (RAG) long video generation has recently attracted increasing attention for its ability to maintain temporal coherence by incorporating relevant historical information under a limited context budget. However, existing learning-based retrieval approaches often rely on frame-level representations and carefully designed training objectives, potentially overlooking fine-grained spatiotemporal information and introducing dependence on task-specific supervision. In this paper, we propose <strong>POT-RAG</strong>, a training-free retrieval framework that leverages <strong>P</strong>atch-level <strong>O</strong>ptimal <strong>T</strong>ransport (OT) to construct informative queries for long video generation. Our key insight is that effective historical retrieval should capture both fine-grained local visual details and their temporal evolution across recent frames rather than relying solely on global frame-level representations. Specifically, <strong>POT-RAG</strong> takes the earliest frame in the recent window as an initial spatial anchor and progressively establishes patch-level correspondences with subsequent frames in chronological order through temporally modulated OT. At each fusion step, source patches are partitioned by peak transport confidence into strongly matched patches—which update the evolving virtual frame via load-normalized aggregation—and low-confidence residual patches preserved directly as novel visual evidence. Finally, the initial anchor, retained residual patches, and updated virtual frame are concatenated along the token dimension, mean-pooled, and projected by the frozen retrieval autoencoder into a query without additional retriever training. Extensive experiments on 128 MovieGenBench prompts across three autoregressive backbones and qualitative results demonstrate the strong long-horizon video generation performance of the proposed framework.</p>
+        </div>
+      </details>
+
+      <details class="section" id="method">
+        <summary><h2>Method</h2></summary>
+        <div class="section-content">
+          <p class="reading">POT-RAG builds a retrieval query from spatial patch features extracted before pooling by a frozen retrieval autoencoder. It uses a window of recent completed latent frames.</p>
+          <figure class="framework">
+            <a href="assets/framework.webp" aria-label="Open the full-resolution POT-RAG framework diagram"><img src="assets/framework.webp" width="1700" height="1429" alt="Diagram of progressive patch transport, residual selection, and retrieval from historical frames" loading="lazy"></a>
+          </figure>
+          <ol class="method-steps reading">
+            <li><strong>Align recent patches.</strong> Take the earliest latent frame in the window as the spatial anchor. Match patches from subsequent frames in chronological order using entropy-regularized optimal transport with a temporally scaled cost.</li>
+            <li><strong>Keep distinct evidence.</strong> Use the peak row-normalized transport probability to split source patches. Keep patches below the confidence quantile as residual tokens, and update the virtual frame with a load-normalized aggregation of the remaining patches.</li>
+            <li><strong>Retrieve relevant history.</strong> Concatenate the initial anchor, residual tokens, and final virtual frame. Mean-pool, project with the frozen autoencoder's linear layer, and normalize the query. Rank eligible evicted frames by cosine similarity and reuse their cached key-value representations.</li>
+          </ol>
+          <details class="transport disclosure">
+            <summary>Spatial transport maps</summary>
+            <figure><img src="assets/transport.webp" width="1500" height="606" alt="Transport maps showing how patches correspond across consecutive frames" loading="lazy"><figcaption>Warmer colors indicate higher relative transport mass at the selected anchor region.</figcaption></figure>
+          </details>
+        </div>
+      </details>
+
+      <details class="section result-section" id="results">
+        <summary><h2>VBench-Long</h2></summary>
+        <div class="section-content">
+          <p class="reading">We evaluate three backbones on 128 MovieGenBench prompts at 30, 60, and 120 seconds, with a matched 12-frame attention budget. The tables show the LongLive-RAG and POT-RAG rows from the paper's broader comparisons.</p>
+          <div class="duration-options" role="group" aria-label="Generation duration" hidden>
+            <button type="button" data-duration="30" aria-pressed="true">30s</button>
+            <button type="button" data-duration="60" aria-pressed="false">60s</button>
+            <button type="button" data-duration="120" aria-pressed="false">120s</button>
+          </div>
+          <div data-rank-panel="30">
+              <p class="reading">POT-RAG achieves the lowest average rank across all three backbones in the paper's 30-second comparison. It also records the highest subject and background consistency for each backbone.</p>
+              <table class="data-table comparison-table">
+                <caption>30s average rank <span>Lower is better</span></caption>
+                <thead><tr><th scope="col">Backbone</th><th scope="col">LongLive-RAG</th><th scope="col">POT-RAG</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Self-Forcing</th><td>2.17</td><td><strong>1.50</strong></td></tr>
+                  <tr><th scope="row">LongLive</th><td>2.50</td><td><strong>1.83</strong></td></tr>
+                  <tr><th scope="row">Causal-Forcing</th><td>1.92</td><td><strong>1.75</strong></td></tr>
+                </tbody>
+              </table>
+          </div>
+          <div data-rank-panel="60">
+              <p class="reading">POT-RAG has the lowest average rank on LongLive and Causal-Forcing. On Self-Forcing, POT-RAG ranks ahead of LongLive-RAG (2.33 versus 2.67) and behind FrameMorrow (1.67).</p>
+              <table class="data-table comparison-table">
+                <caption>60s average rank <span>Lower is better</span></caption>
+                <thead><tr><th scope="col">Backbone</th><th scope="col">LongLive-RAG</th><th scope="col">POT-RAG</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Self-Forcing</th><td>2.67</td><td><strong>2.33</strong></td></tr>
+                  <tr><th scope="row">LongLive</th><td>3.08</td><td><strong>1.92</strong></td></tr>
+                  <tr><th scope="row">Causal-Forcing</th><td>3.17</td><td><strong>1.50</strong></td></tr>
+                </tbody>
+              </table>
+          </div>
+          <div data-rank-panel="120">
+              <p class="reading">POT-RAG has the lowest average rank on LongLive and Causal-Forcing and ranks second on Self-Forcing. Across all three backbones, it has the highest aesthetic and imaging quality scores among the methods reported for 120 seconds.</p>
+              <table class="data-table comparison-table">
+                <caption>120s average rank <span>Lower is better</span></caption>
+                <thead><tr><th scope="col">Backbone</th><th scope="col">LongLive-RAG</th><th scope="col">POT-RAG</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Self-Forcing</th><td>2.00</td><td><strong>2.17</strong></td></tr>
+                  <tr><th scope="row">LongLive</th><td>2.42</td><td><strong>1.17</strong></td></tr>
+                  <tr><th scope="row">Causal-Forcing</th><td>2.17</td><td><strong>1.33</strong></td></tr>
+                </tbody>
+              </table>
+          </div>
+          <p class="reading result-note">Average rank is the mean across six metrics, using average-tie handling within each backbone and comparison set. Compare the methods within each row.</p>
+        </div>
+      </details>
+
+      <details class="section result-section" id="alignment">
+        <summary><h2>Text–Video Alignment</h2></summary>
+        <div class="section-content">
+          <p class="reading">We divide each 30-second generation into six 5-second intervals and compare the video frames with the fixed prompt using CLIP ViT-B/32. POT-RAG improves the mean score on all three backbones. Each improvement is also present in the final interval.</p>
+          <table class="data-table comparison-table">
+            <caption>Average CLIP score <span>Higher is better</span></caption>
             <thead><tr><th scope="col">Backbone</th><th scope="col">LongLive-RAG</th><th scope="col">POT-RAG</th></tr></thead>
-            <tbody id="rank-rows">
-              <tr><th scope="row">Self-Forcing</th><td>2.17</td><td><strong class="rank-good">1.50</strong></td></tr>
-              <tr><th scope="row">LongLive</th><td>2.50</td><td><strong class="rank-good">1.83</strong></td></tr>
-              <tr><th scope="row">Causal-Forcing</th><td>1.92</td><td><strong class="rank-good">1.75</strong></td></tr>
+            <tbody>
+              <tr><th scope="row">Self-Forcing</th><td>32.13</td><td><strong>32.23</strong></td></tr>
+              <tr><th scope="row">LongLive</th><td>32.71</td><td><strong>32.82</strong></td></tr>
+              <tr><th scope="row">Causal-Forcing</th><td>31.94</td><td><strong>31.97</strong></td></tr>
             </tbody>
           </table>
-          <p class="rank-note">Ranks are averaged over six metrics within each backbone and duration. Compare values within the same row.</p>
-          <p class="sr-only" id="rank-status" role="status"></p>
         </div>
+      </details>
+
+      <details class="section result-section" id="consistency">
+        <summary><h2>Temporal Consistency</h2></summary>
+        <div class="section-content">
+          <p class="reading">In the examples below, POT-RAG generally produces lower adjacent-frame RGB distances than LongLive-RAG. The smaller differences suggest smoother transitions in these clips.</p>
+          <figure class="result-figure">
+            <a href="assets/frame-differences.webp"><img src="assets/frame-differences.webp" width="1700" height="299" alt="Adjacent-frame RGB distance curves for POT-RAG and LongLive-RAG for three example videos" loading="lazy"></a>
+            <figcaption>Adjacent-frame RGB distances for two 30-second examples and one 60-second example.</figcaption>
+          </figure>
+        </div>
+      </details>
+
+      <details class="section result-section" id="exposure">
+        <summary><h2>Exposure Quality</h2></summary>
+        <div class="section-content">
+          <p class="reading">Qwen3-VL-8B-Instruct scores video exposure on a 0–5 scale. POT-RAG improves on LongLive-RAG in five of six settings and ties in the remaining setting. At 60 seconds, the score rises from 4.60 to 4.85 on Self-Forcing and from 3.70 to 4.05 on Causal-Forcing.</p>
+          <figure class="result-figure exposure-figure">
+            <a href="assets/exposure-scores.webp"><img src="assets/exposure-scores.webp" width="1000" height="600" alt="Exposure scores for LongLive-RAG and POT-RAG at 30 and 60 seconds on three backbones" loading="lazy"></a>
+            <figcaption>Exposure scores for 30- and 60-second generations. Higher is better.</figcaption>
+          </figure>
+        </div>
+      </details>
+
+      <details class="section result-section" id="ablation">
+        <summary><h2>Ablation Studies</h2></summary>
+        <div class="section-content">
+          <p class="reading">The LongLive ablation compares how different query aggregation choices affect average rank. The full method combines sequential patch fusion with temporal cost scaling and has the lowest average rank among the tested variants.</p>
+          <table class="data-table ablation-table">
+            <caption>Query aggregation on LongLive <span>Lower is better</span></caption>
+            <thead><tr><th scope="col">Variant</th><th scope="col">Average rank</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Baseline (LongLive-RAG)</th><td>4.83</td></tr>
+              <tr><th scope="row">Mean Pooling</th><td>4.83</td></tr>
+              <tr><th scope="row">Single-Pass OT</th><td>2.67</td></tr>
+              <tr><th scope="row">Sequential OT</th><td>3.83</td></tr>
+              <tr><th scope="row">Temporal OT</th><td>3.00</td></tr>
+              <tr><th scope="row">POT-RAG</th><td><strong>1.83</strong></td></tr>
+            </tbody>
+          </table>
+          <p class="reading result-note">The preferred fusion-window length varies by backbone. We use four completed latent frames as the shared default.</p>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <details class="wrap footer-content" open>
+      <summary><span class="footer-mark" aria-hidden="true"></span><span>POT-<span class="footer-accent">RAG</span></span></summary>
+      <div class="footer-body">
+        <p class="footer-affiliations"><span>Shenzhen University</span><span>Jilin University</span><span>Hong Kong Polytechnic University</span></p>
+        <p><a href="https://github.com/POT-RAG/pot-rag">Code on GitHub</a><a href="#overview">Back to overview</a></p>
       </div>
     </details>
-  </main>
+  </footer>
 </body>
 </html>

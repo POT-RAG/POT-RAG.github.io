@@ -3,8 +3,8 @@
 const examples = {
   corgi: {
     duration: 45,
-    description: "Beach, snowy forest, then a navy coat.",
-    prompts: [[0, "Sunny beach"], [15, "Snowy forest"], [30, "Navy coat"]],
+    description: "A corgi walks on a sunny beach, passes behind a pine tree as snow begins, then wears a navy coat.",
+    prompts: [[0, "Sunny beach"], [15, "Snow and pine tree"], [30, "Navy coat"]],
   },
   chef: {
     duration: 59.25,
@@ -119,31 +119,50 @@ document.querySelector("#comparisons").addEventListener("toggle", event => {
   if (!event.currentTarget.open) video.pause();
 });
 
-function openLinkedSection() {
-  const section = document.getElementById(location.hash.slice(1));
-  if (section instanceof HTMLDetailsElement) section.open = true;
+const sectionLinks = [...document.querySelectorAll(".toc a")];
+const sectionTargets = sectionLinks.map(link => document.getElementById(link.hash.slice(1)));
+
+function openSection(section) {
+  for (let parent = section; parent; parent = parent.parentElement) {
+    if (parent instanceof HTMLDetailsElement) parent.open = true;
+  }
 }
+
+function updateCurrentSection() {
+  const line = document.querySelector(".toc").getBoundingClientRect().top + 36;
+  const activationLine = Math.max(112, Math.min(160, line));
+  let active = 0;
+  sectionTargets.forEach((section, index) => {
+    if (sectionLinks[index].getClientRects().length && section.getBoundingClientRect().top <= activationLine) active = index;
+  });
+  sectionLinks.forEach((link, index) => {
+    if (index === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+function openLinkedSection() {
+  openSection(document.getElementById(location.hash.slice(1)));
+  updateCurrentSection();
+}
+sectionLinks.forEach((link, index) => link.addEventListener("click", () => {
+  openSection(sectionTargets[index]);
+}));
 window.addEventListener("hashchange", openLinkedSection);
+window.addEventListener("scroll", updateCurrentSection, {passive: true});
+window.addEventListener("resize", updateCurrentSection);
+document.addEventListener("toggle", updateCurrentSection, true);
 openLinkedSection();
 
-const ranks = {
-  "30": [[2.17, 1.50], [2.50, 1.83], [1.92, 1.75]],
-  "60": [[2.67, 2.33], [3.08, 1.92], [3.17, 1.50]],
-  "120": [[2.00, 2.17], [2.42, 1.17], [2.17, 1.33]],
-};
-const durations = [...document.querySelectorAll("[data-duration]")];
-const rows = [...document.querySelector("#rank-rows").rows];
-durations.forEach(button => button.addEventListener("click", () => {
-  const duration = button.dataset.duration;
-  durations.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
-  rows.forEach((row, index) => {
-    const [baselineRank, potRank] = ranks[duration][index];
-    row.cells[1].textContent = baselineRank.toFixed(2);
-    const rank = row.cells[2].firstElementChild;
-    rank.textContent = potRank.toFixed(2);
-    rank.className = potRank < baselineRank ? "rank-good" : "rank-neutral";
-  });
-  const label = "Average rank for " + duration + "-second generation";
-  document.querySelector("#rank-caption").textContent = label;
-  document.querySelector("#rank-status").textContent = label;
-}));
+const durationOptions = document.querySelector(".duration-options");
+const durationButtons = [...durationOptions.querySelectorAll("button")];
+const rankPanels = [...document.querySelectorAll("[data-rank-panel]")];
+
+function selectDuration(selected) {
+  durationButtons.forEach(button => button.setAttribute("aria-pressed", String(button === selected)));
+  rankPanels.forEach(panel => { panel.hidden = panel.dataset.rankPanel !== selected.dataset.duration; });
+  updateCurrentSection();
+}
+durationButtons.forEach(button => button.addEventListener("click", () => selectDuration(button)));
+selectDuration(durationButtons[0]);
+durationOptions.hidden = false;
