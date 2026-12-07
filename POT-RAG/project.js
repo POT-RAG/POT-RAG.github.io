@@ -113,6 +113,18 @@ video.addEventListener("timeupdate", () => {
   if (pendingTime === null) displayTime(video.currentTime);
 });
 selectExample("corgi", true);
+video.controls = false;
+document.querySelector(".playback").hidden = false;
+document.querySelector("#comparisons").addEventListener("toggle", event => {
+  if (!event.currentTarget.open) video.pause();
+});
+
+function openLinkedSection() {
+  const section = document.getElementById(location.hash.slice(1));
+  if (section instanceof HTMLDetailsElement) section.open = true;
+}
+window.addEventListener("hashchange", openLinkedSection);
+openLinkedSection();
 
 const ranks = {
   "30": [[2.17, 1.50], [2.50, 1.83], [1.92, 1.75]],
