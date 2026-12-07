@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://POT-RAG.github.io/POT-RAG/">
   <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=core-results">
-  <script src="project.js?v=core-results" defer></script>
+  <link rel="stylesheet" href="styles.css?v=full-benchmark">
+  <script src="project.js?v=full-benchmark" defer></script>
   <title>POT-RAG: Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation</title>
 </head>
 <body>
@@ -98,62 +98,153 @@
       <details class="section result-section" id="results">
         <summary><h2>VBench-Long</h2></summary>
         <div class="section-content">
-          <p class="reading">We evaluate three backbones on 128 MovieGenBench prompts at 30, 60, and 120 seconds, with a matched 12-frame attention budget. The tables show the LongLive-RAG and POT-RAG rows from the paper's broader comparisons.</p>
+          <p class="reading">We evaluate three backbones on 128 MovieGenBench prompts at 30, 60, and 120 seconds, with a matched 12-frame attention budget. Results are grouped by backbone. Each row reports six VBench-Long metrics and their average rank.</p>
           <div class="duration-options" role="group" aria-label="Generation duration" hidden>
             <button type="button" data-duration="30" aria-pressed="true">30s</button>
             <button type="button" data-duration="60" aria-pressed="false">60s</button>
             <button type="button" data-duration="120" aria-pressed="false">120s</button>
           </div>
+          <p class="benchmark-scroll-hint">Scroll sideways to see all metrics.</p>
           <div data-rank-panel="30">
               <p class="reading">POT-RAG achieves the lowest average rank across all three backbones in the paper's 30-second comparison. It also records the highest subject and background consistency for each backbone.</p>
-              <table class="data-table comparison-table">
-                <caption>30s average rank <span>Lower is better</span></caption>
-                <thead><tr><th scope="col">Backbone</th><th scope="col">LongLive-RAG</th><th scope="col">POT-RAG</th></tr></thead>
+            <div class="benchmark-scroll" tabindex="0" role="region" aria-label="30-second VBench-Long benchmark. Scroll for all metrics.">
+              <table class="data-table benchmark-table">
+                <caption class="sr-only">30-second VBench-Long scores by backbone and method</caption>
+                <colgroup><col class="method-column"><col span="6"><col class="rank-column"></colgroup>
+                <thead><tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">Subject<br>Consistency <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Background<br>Consistency <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Motion<br>Smoothness <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Dynamic<br>Degree <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Aesthetic<br>Quality <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Imaging<br>Quality <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Avg.<br>Rank <span aria-hidden="true">↓</span></th>
+                </tr></thead>
                 <tbody>
-                  <tr><th scope="row">Self-Forcing</th><td>2.17</td><td><strong>1.50</strong></td></tr>
-                  <tr><th scope="row">LongLive</th><td>2.50</td><td><strong>1.83</strong></td></tr>
-                  <tr><th scope="row">Causal-Forcing</th><td>1.92</td><td><strong>1.75</strong></td></tr>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>Self-Forcing backbone</span></th></tr>
+                  <tr><th scope="row">Self-Forcing</th><td>96.21</td><td>95.39</td><td>98.39</td><td><strong>52.03</strong></td><td>56.69</td><td>63.31</td><td>4.00</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>97.32</td><td>96.38</td><td>98.59</td><td><span class="metric-second">46.82</span></td><td>56.78</td><td>63.93</td><td>2.83</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>97.04</td><td>96.02</td><td>98.57</td><td>38.85</td><td>56.44</td><td>61.91</td><td>4.50</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">97.57</span></td><td><span class="metric-second">96.56</span></td><td><strong>98.76</strong></td><td>42.24</td><td><span class="metric-second">57.17</span></td><td><span class="metric-second">65.43</span></td><td><span class="metric-second">2.17</span></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>97.83</strong></td><td><strong>96.72</strong></td><td><span class="metric-second">98.65</span></td><td>45.37</td><td><strong>57.65</strong></td><td><strong>66.70</strong></td><td><strong>1.50</strong></td></tr>
+                </tbody>
+                <tbody>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>LongLive backbone</span></th></tr>
+                  <tr><th scope="row">LongLive</th><td>97.35</td><td>96.15</td><td>98.70</td><td>44.74</td><td><strong>59.38</strong></td><td>68.15</td><td>3.33</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>97.27</td><td>96.19</td><td>98.68</td><td><span class="metric-second">48.18</span></td><td>58.69</td><td>67.99</td><td>4.00</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>97.52</td><td><span class="metric-second">96.43</span></td><td><strong>98.82</strong></td><td>41.46</td><td>59.00</td><td>67.61</td><td>3.33</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">97.53</span></td><td>96.39</td><td><span class="metric-second">98.77</span></td><td>44.84</td><td>59.24</td><td><span class="metric-second">68.42</span></td><td><span class="metric-second">2.50</span></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>97.70</strong></td><td><strong>96.57</strong></td><td>98.67</td><td><strong>50.94</strong></td><td><span class="metric-second">59.35</span></td><td><strong>68.83</strong></td><td><strong>1.83</strong></td></tr>
+                </tbody>
+                <tbody>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>Causal-Forcing backbone</span></th></tr>
+                  <tr><th scope="row">Causal-Forcing</th><td>94.60</td><td>94.68</td><td>96.56</td><td>73.96</td><td>54.58</td><td>65.53</td><td>4.00</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>93.93</td><td>94.11</td><td>96.21</td><td><strong>90.83</strong></td><td><span class="metric-second">55.42</span></td><td>68.26</td><td>3.17</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>93.52</td><td>93.86</td><td>95.84</td><td><span class="metric-second">84.79</span></td><td>55.03</td><td>66.07</td><td>4.17</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">95.43</span></td><td><span class="metric-second">94.79</span></td><td><span class="metric-second">97.16</span></td><td>82.29</td><td><strong>57.31</strong></td><td><strong>70.07</strong></td><td><span class="metric-second">1.92</span></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>95.99</strong></td><td><strong>95.55</strong></td><td><strong>97.34</strong></td><td>81.30</td><td><strong>57.31</strong></td><td><span class="metric-second">69.34</span></td><td><strong>1.75</strong></td></tr>
                 </tbody>
               </table>
+            </div>
           </div>
           <div data-rank-panel="60">
               <p class="reading">POT-RAG has the lowest average rank on LongLive and Causal-Forcing. On Self-Forcing, POT-RAG ranks ahead of LongLive-RAG (2.33 versus 2.67) and behind FrameMorrow (1.67).</p>
-              <table class="data-table comparison-table">
-                <caption>60s average rank <span>Lower is better</span></caption>
-                <thead><tr><th scope="col">Backbone</th><th scope="col">LongLive-RAG</th><th scope="col">POT-RAG</th></tr></thead>
+            <div class="benchmark-scroll" tabindex="0" role="region" aria-label="60-second VBench-Long benchmark. Scroll for all metrics.">
+              <table class="data-table benchmark-table">
+                <caption class="sr-only">60-second VBench-Long scores by backbone and method</caption>
+                <colgroup><col class="method-column"><col span="6"><col class="rank-column"></colgroup>
+                <thead><tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">Subject<br>Consistency <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Background<br>Consistency <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Motion<br>Smoothness <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Dynamic<br>Degree <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Aesthetic<br>Quality <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Imaging<br>Quality <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Avg.<br>Rank <span aria-hidden="true">↓</span></th>
+                </tr></thead>
                 <tbody>
-                  <tr><th scope="row">Self-Forcing</th><td>2.67</td><td><strong>2.33</strong></td></tr>
-                  <tr><th scope="row">LongLive</th><td>3.08</td><td><strong>1.92</strong></td></tr>
-                  <tr><th scope="row">Causal-Forcing</th><td>3.17</td><td><strong>1.50</strong></td></tr>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>Self-Forcing backbone</span></th></tr>
+                  <tr><th scope="row">Self-Forcing</th><td>95.84</td><td>95.27</td><td>98.20</td><td><span class="metric-second">51.72</span></td><td>56.05</td><td>62.22</td><td>5.17</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>97.24</td><td>96.24</td><td>98.58</td><td>46.64</td><td>56.09</td><td>63.28</td><td>4.00</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>96.08</td><td>95.38</td><td>98.24</td><td>41.44</td><td>56.68</td><td>60.81</td><td>5.17</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td>97.60</td><td><span class="metric-second">96.51</span></td><td><span class="metric-second">98.70</span></td><td>44.69</td><td><span class="metric-second">57.19</span></td><td>64.97</td><td>2.67</td></tr>
+                  <tr><th scope="row">+ FrameMorrow</th><td><strong>97.71</strong></td><td>96.45</td><td>98.60</td><td><strong>64.56</strong></td><td><strong>57.27</strong></td><td><strong>68.47</strong></td><td><strong>1.67</strong></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><span class="metric-second">97.66</span></td><td><strong>96.56</strong></td><td><strong>98.72</strong></td><td>43.93</td><td>56.88</td><td><span class="metric-second">66.09</span></td><td><span class="metric-second">2.33</span></td></tr>
+                </tbody>
+                <tbody>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>LongLive backbone</span></th></tr>
+                  <tr><th scope="row">LongLive</th><td>97.13</td><td>95.89</td><td>98.61</td><td>44.56</td><td>58.17</td><td>67.56</td><td>4.67</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>97.00</td><td>95.85</td><td>98.53</td><td><strong>53.36</strong></td><td>57.48</td><td>66.94</td><td>5.08</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>97.17</td><td>96.04</td><td><span class="metric-second">98.73</span></td><td>45.13</td><td>57.48</td><td>67.27</td><td>4.25</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">97.32</span></td><td>96.08</td><td>98.62</td><td>49.90</td><td><span class="metric-second">58.30</span></td><td>67.79</td><td>3.08</td></tr>
+                  <tr><th scope="row">+ FrameMorrow</th><td><span class="metric-second">97.32</span></td><td><span class="metric-second">96.17</span></td><td><strong>98.75</strong></td><td>50.42</td><td><strong>58.75</strong></td><td><span class="metric-second">67.82</span></td><td><span class="metric-second">2.00</span></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>97.50</strong></td><td><strong>96.43</strong></td><td>98.60</td><td><span class="metric-second">51.33</span></td><td><strong>58.75</strong></td><td><strong>68.57</strong></td><td><strong>1.92</strong></td></tr>
+                </tbody>
+                <tbody>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>Causal-Forcing backbone</span></th></tr>
+                  <tr><th scope="row">Causal-Forcing</th><td>93.52</td><td>94.12</td><td>95.74</td><td>72.32</td><td>51.24</td><td>62.30</td><td>5.83</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>93.81</td><td>93.78</td><td>96.09</td><td><strong>92.47</strong></td><td>54.42</td><td>67.50</td><td>4.17</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>94.27</td><td>94.18</td><td><span class="metric-second">96.62</span></td><td>78.59</td><td>52.12</td><td>64.25</td><td>4.17</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td>94.29</td><td>94.24</td><td>96.48</td><td>88.20</td><td>54.95</td><td>68.16</td><td>3.17</td></tr>
+                  <tr><th scope="row">+ FrameMorrow</th><td><span class="metric-second">94.54</span></td><td><span class="metric-second">94.28</span></td><td>96.59</td><td><span class="metric-second">89.74</span></td><td><span class="metric-second">56.27</span></td><td><span class="metric-second">68.76</span></td><td><span class="metric-second">2.17</span></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>96.03</strong></td><td><strong>95.56</strong></td><td><strong>97.31</strong></td><td>78.67</td><td><strong>56.93</strong></td><td><strong>69.59</strong></td><td><strong>1.50</strong></td></tr>
                 </tbody>
               </table>
+            </div>
           </div>
           <div data-rank-panel="120">
               <p class="reading">POT-RAG has the lowest average rank on LongLive and Causal-Forcing and ranks second on Self-Forcing. Across all three backbones, it has the highest aesthetic and imaging quality scores among the methods reported for 120 seconds.</p>
-              <table class="data-table comparison-table">
-                <caption>120s average rank <span>Lower is better</span></caption>
-                <thead><tr><th scope="col">Backbone</th><th scope="col">LongLive-RAG</th><th scope="col">POT-RAG</th></tr></thead>
+            <div class="benchmark-scroll" tabindex="0" role="region" aria-label="120-second VBench-Long benchmark. Scroll for all metrics.">
+              <table class="data-table benchmark-table">
+                <caption class="sr-only">120-second VBench-Long scores by backbone and method</caption>
+                <colgroup><col class="method-column"><col span="6"><col class="rank-column"></colgroup>
+                <thead><tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">Subject<br>Consistency <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Background<br>Consistency <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Motion<br>Smoothness <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Dynamic<br>Degree <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Aesthetic<br>Quality <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Imaging<br>Quality <span aria-hidden="true">↑</span></th>
+                  <th scope="col">Avg.<br>Rank <span aria-hidden="true">↓</span></th>
+                </tr></thead>
                 <tbody>
-                  <tr><th scope="row">Self-Forcing</th><td>2.00</td><td><strong>2.17</strong></td></tr>
-                  <tr><th scope="row">LongLive</th><td>2.42</td><td><strong>1.17</strong></td></tr>
-                  <tr><th scope="row">Causal-Forcing</th><td>2.17</td><td><strong>1.33</strong></td></tr>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>Self-Forcing backbone</span></th></tr>
+                  <tr><th scope="row">Self-Forcing</th><td>96.12</td><td>95.32</td><td>98.27</td><td>43.39</td><td>55.64</td><td>61.57</td><td>4.17</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>97.15</td><td>96.09</td><td>98.55</td><td><strong>46.29</strong></td><td>55.11</td><td>61.81</td><td>3.17</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>96.92</td><td><strong>96.83</strong></td><td><strong>98.97</strong></td><td>15.23</td><td>52.84</td><td>57.93</td><td>3.50</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td><strong>97.64</strong></td><td>96.40</td><td><span class="metric-second">98.75</span></td><td><span class="metric-second">44.10</span></td><td><span class="metric-second">56.30</span></td><td><span class="metric-second">64.16</span></td><td><strong>2.00</strong></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><span class="metric-second">97.58</span></td><td><span class="metric-second">96.48</span></td><td>98.72</td><td>43.01</td><td><strong>56.66</strong></td><td><strong>65.74</strong></td><td><span class="metric-second">2.17</span></td></tr>
+                </tbody>
+                <tbody>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>LongLive backbone</span></th></tr>
+                  <tr><th scope="row">LongLive</th><td>96.93</td><td>95.64</td><td>98.58</td><td>47.12</td><td><span class="metric-second">57.90</span></td><td><span class="metric-second">66.95</span></td><td>3.42</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>96.81</td><td>95.65</td><td>98.48</td><td><strong>53.59</strong></td><td>56.73</td><td>66.19</td><td>4.00</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>97.17</td><td>95.72</td><td>98.57</td><td>46.03</td><td>56.98</td><td>66.03</td><td>4.00</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">97.22</span></td><td><span class="metric-second">95.88</span></td><td><span class="metric-second">98.62</span></td><td>50.25</td><td>57.57</td><td><span class="metric-second">66.95</span></td><td><span class="metric-second">2.42</span></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>97.43</strong></td><td><strong>96.36</strong></td><td><strong>98.63</strong></td><td><span class="metric-second">51.56</span></td><td><strong>57.92</strong></td><td><strong>68.26</strong></td><td><strong>1.17</strong></td></tr>
+                </tbody>
+                <tbody>
+                  <tr class="backbone-row"><th colspan="8" scope="rowgroup"><span>Causal-Forcing backbone</span></th></tr>
+                  <tr><th scope="row">Causal-Forcing</th><td>92.98</td><td><span class="metric-second">94.66</span></td><td>95.41</td><td>63.79</td><td>47.31</td><td>58.23</td><td>4.33</td></tr>
+                  <tr><th scope="row">+ ∞-RoPE</th><td>93.45</td><td>93.56</td><td>95.95</td><td><strong>93.44</strong></td><td>53.47</td><td>66.81</td><td>3.00</td></tr>
+                  <tr><th scope="row">+ Deep Forcing</th><td>93.19</td><td>94.04</td><td>95.60</td><td>76.45</td><td>46.86</td><td>61.58</td><td>4.17</td></tr>
+                  <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">94.38</span></td><td>94.08</td><td><span class="metric-second">96.56</span></td><td><span class="metric-second">90.21</span></td><td><span class="metric-second">54.82</span></td><td><span class="metric-second">68.23</span></td><td><span class="metric-second">2.17</span></td></tr>
+                  <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>95.95</strong></td><td><strong>95.50</strong></td><td><strong>97.31</strong></td><td>79.24</td><td><strong>56.38</strong></td><td><strong>69.99</strong></td><td><strong>1.33</strong></td></tr>
                 </tbody>
               </table>
+            </div>
           </div>
-          <p class="reading result-note">Average rank is the mean across six metrics, using average-tie handling within each backbone and comparison set. Compare the methods within each row.</p>
+          <p class="reading result-note">Bold and underline mark the best and second-best distinct scores within each backbone and duration. Tied scores share the same emphasis. Average rank uses all six metrics, with ties averaged. Lower average rank is better.</p>
         </div>
       </details>
     </main>
   </div>
 
   <footer class="site-footer">
-    <details class="wrap footer-content" open>
-      <summary><span class="footer-mark" aria-hidden="true"></span><span>POT-<span class="footer-accent">RAG</span></span></summary>
-      <div class="footer-body">
-        <p class="footer-affiliations"><span>Shenzhen University</span><span>Jilin University</span><span>Hong Kong Polytechnic University</span></p>
-        <p><a href="https://github.com/POT-RAG/pot-rag">Code on GitHub</a><a href="#overview">Back to overview</a></p>
-      </div>
-    </details>
+    <p class="wrap footer-content">POT-RAG</p>
   </footer>
 </body>
 </html>
