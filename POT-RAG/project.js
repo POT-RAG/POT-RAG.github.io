@@ -75,7 +75,10 @@ function selectExample(name, initial = false) {
   info.prompts.forEach(([time, text]) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = formatTime(time) + " · " + text;
+    const stamp = document.createElement("span");
+    stamp.className = "prompt-time";
+    stamp.textContent = formatTime(time);
+    button.append(stamp, " ", text);
     button.addEventListener("click", () => jump(time));
     promptNav.append(button);
   });
@@ -152,8 +155,8 @@ function openLinkedSection() {
   openSection(document.getElementById(location.hash.slice(1)));
   updateCurrentSection();
 }
-sectionLinks.forEach((link, index) => link.addEventListener("click", () => {
-  openSection(sectionTargets[index]);
+document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener("click", () => {
+  openSection(document.getElementById(link.hash.slice(1)));
 }));
 window.addEventListener("hashchange", openLinkedSection);
 window.addEventListener("scroll", updateCurrentSection, {passive: true});
