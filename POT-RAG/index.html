@@ -1,297 +1,480 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9fe">
-  <meta name="description" content="POT-RAG uses patch-level optimal transport to retrieve useful visual history for long video generation without retriever training. Explore the method, results, and side-by-side video comparisons.">
-  <meta property="og:title" content="POT-RAG: Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation">
-  <meta property="og:description" content="Explore the research, video comparisons, and code.">
-  <meta property="og:url" content="https://POT-RAG.github.io/POT-RAG/">
-  <meta property="og:image" content="https://POT-RAG.github.io/POT-RAG/assets/framework.webp">
-  <meta property="og:type" content="website">
-  <link rel="canonical" href="https://POT-RAG.github.io/POT-RAG/">
-  <link rel="icon" href="assets/icon.png?v=pink-blue" type="image/png">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <script>
-    (() => {
-      const storageKey = "pot-rag-theme";
-      const systemTheme = matchMedia("(prefers-color-scheme: dark)");
-      const root = document.documentElement;
-      const themeColor = document.querySelector('meta[name="theme-color"]');
-      let preference;
-      try { preference = localStorage.getItem(storageKey); } catch {}
-      if (preference !== "light" && preference !== "dark") preference = null;
-      let toggle;
-
-      function applyTheme() {
-        const theme = preference ?? (systemTheme.matches ? "dark" : "light");
-        root.dataset.theme = theme;
-        themeColor.content = theme === "dark" ? "#12121d" : "#faf9fe";
-        if (toggle) {
-          toggle.setAttribute("aria-pressed", String(theme === "dark"));
-          toggle.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
-        }
-      }
-
-      applyTheme();
-      systemTheme.addEventListener("change", applyTheme);
-      document.addEventListener("DOMContentLoaded", () => {
-        toggle = document.getElementById("theme-toggle");
-        toggle.addEventListener("click", () => {
-          preference = root.dataset.theme === "dark" ? "light" : "dark";
-          try { localStorage.setItem(storageKey, preference); } catch {}
-          applyTheme();
-        });
-        applyTheme();
-        toggle.hidden = false;
-      });
-    })();
-  </script>
-  <link rel="stylesheet" href="styles.css?v=title-gradient">
-  <script src="project.js?v=paper-overview" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POT-RAG: Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation</title>
+  <meta name="description" content="POT-RAG: Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation." />
+  <link rel="icon" href="assets/icon.png?v=pink-blue" type="image/png" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="project-link" href="#overview">POT-RAG</a>
-      <div class="header-actions">
-        <a class="code-link" href="https://github.com/POT-RAG/pot-rag">Code</a>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden>
-          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5a8.6 8.6 0 0 1-10.7-10.7 8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
-          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  <!-- Sticky Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#overview">
+        <img class="brand-icon" src="assets/icon.svg" alt="" width="26" height="26" />
+        <span>POT-RAG</span>
+      </a>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a class="nav-link active" href="#overview">Overview</a>
+        <a class="nav-link" href="#video-comparisons">Videos</a>
+        <a class="nav-link" href="#gallery-60s">Showcase</a>
+        <a class="nav-link" href="#method">Method</a>
+        <a class="nav-link" href="#ot-heatmaps">OT Maps</a>
+        <a class="nav-link" href="#results">Benchmarks</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="icon-btn" href="https://github.com/POT-RAG/POT-RAG" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>Code</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn square" type="button" aria-label="Toggle color theme" title="Toggle Light / Dark mode">
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
       </div>
     </div>
   </header>
 
-  <main id="main" tabindex="-1">
-    <header id="overview" class="paper-header">
-      <div class="wrap hero-content">
-        <h1 class="project-title">POT-RAG</h1>
-        <p class="paper-title">Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation</p>
-        <div class="author-block" id="authors">
-          <p class="authors"><span>Zhizun Zeng<sup>1</sup></span><span>Dongsheng Wang<sup>1</sup></span><span>Dandan Guo<sup>2</sup></span><span>Miaoge Li<sup>3</sup></span></p>
-          <ul class="affiliations" aria-label="Affiliations">
-            <li><span class="affiliation-number">1</span> Shenzhen University</li>
-            <li><span class="affiliation-number">2</span> Jilin University</li>
-            <li><span class="affiliation-number">3</span> Hong Kong Polytechnic University</li>
-          </ul>
+  <main>
+    <!-- Hero + Interactive Teaser -->
+    <section id="overview" class="hero">
+      <div class="container">
+        <div class="hero-header">
+          <div class="hero-title-block">
+            <h1 class="hero-title">
+              <span class="hero-title-main">
+                <img class="hero-title-icon" src="assets/icon.svg" alt="" width="48" height="48" />
+                <span class="hero-title-accent">POT-RAG</span>
+              </span>
+              <span class="hero-title-sub">Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation</span>
+            </h1>
+          </div>
+          <div class="authors">
+            <span>Zhizun Zeng<sup>1</sup></span>
+            <span>Dongsheng Wang<sup>1</sup></span>
+            <span>Dandan Guo<sup>2</sup></span>
+            <span>Miaoge Li<sup>3</sup></span>
+          </div>
+          <div class="affiliations">
+            <span><sup>1</sup>Shenzhen University</span>
+            <span><sup>2</sup>Jilin University</span>
+            <span><sup>3</sup>Hong Kong Polytechnic University</span>
+          </div>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/POT-RAG/POT-RAG" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+            <!-- Uncomment once arXiv / Paper PDF is live:
+            <a class="btn" href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" rel="noopener noreferrer">
+              Paper (arXiv)
+            </a>
+            -->
+          </div>
+        </div>
+
+        <!-- Interactive Before/After Curtain Teaser -->
+        <div class="teaser-shell" aria-label="Interactive 60-second visual comparison">
+          <div class="teaser-topbar">
+            <div id="teaser-tabs" class="teaser-tabs" role="tablist"></div>
+            <div id="teaser-time-bar" class="teaser-time-bar" role="group" aria-label="Timestamp"></div>
+          </div>
+
+          <div id="teaser-compare" class="compare-stage" tabindex="0" role="slider" aria-label="Drag to compare Native Backbone and POT-RAG" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="--split: 50%">
+            <img id="teaser-img-before" class="compare-layer" src="assets/qualitative/sf_santorini/base_55s.webp" alt="Native backbone output" />
+            <div class="compare-after-wrap">
+              <img id="teaser-img-after" class="compare-layer" src="assets/qualitative/sf_santorini/ours_55s.webp" alt="POT-RAG output" />
+            </div>
+            <div class="compare-divider"></div>
+            <div class="compare-knob" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" transform="translate(-4 0)"/><polyline points="9 18 15 12 9 6" transform="translate(4 0)"/></svg>
+            </div>
+            <span id="teaser-badge-left" class="compare-badge left">Self-Forcing · 55s</span>
+            <span id="teaser-badge-right" class="compare-badge right">+ POT-RAG · 55s</span>
+          </div>
+
+          <div class="teaser-caption">
+            <div class="teaser-prompt" id="teaser-prompt"></div>
+          </div>
         </div>
       </div>
-    </header>
+    </section>
 
-    <div class="page-layout">
-      <aside class="toc">
-        <nav aria-label="On this page">
-          <a href="#overview" aria-current="location">Overview</a>
-          <a href="#abstract">Abstract</a>
-          <a href="#method">Method</a>
-          <a href="#comparisons">Comparisons</a>
-          <a href="#results">VBench-Long</a>
-        </nav>
-      </aside>
-
-      <div class="paper-sections">
-
-        <details class="section" id="abstract" open>
-          <summary><h2>Abstract</h2></summary>
-          <div class="section-content reading">
-            <p>Retrieval-augmented (RAG) long video generation has recently attracted increasing attention for its ability to maintain temporal coherence by incorporating relevant historical information under a limited context budget. However, existing learning-based retrieval approaches often rely on frame-level representations and carefully designed training objectives, potentially overlooking fine-grained spatiotemporal information and introducing dependence on task-specific supervision. In this paper, we propose <strong>POT-RAG</strong>, a training-free retrieval framework that leverages <strong>P</strong>atch-level <strong>O</strong>ptimal <strong>T</strong>ransport (OT) to construct informative queries for long video generation. Our key insight is that effective historical retrieval should capture both fine-grained local visual details and their temporal evolution across recent frames rather than relying solely on global frame-level representations.</p>
-            <p>Specifically, <strong>POT-RAG</strong> takes the earliest frame in the recent window as an initial spatial anchor and progressively establishes patch-level correspondences with subsequent frames in chronological order through temporally modulated OT. At each fusion step, source patches are partitioned by peak transport confidence into strongly matched patches (which update the evolving virtual frame via load-normalized aggregation) and low-confidence residual patches preserved directly as novel visual evidence. Finally, the initial anchor, retained residual patches, and updated virtual frame are concatenated along the token dimension, mean-pooled, and projected by the frozen retrieval autoencoder into a query without additional retriever training. Extensive experiments on 128 MovieGenBench prompts across three autoregressive backbones and qualitative results demonstrate the strong long-horizon video generation performance of the proposed framework.</p>
-          </div>
-        </details>
-
-        <details class="section" id="method">
-          <summary><h2>Method</h2></summary>
-          <div class="section-content">
-            <div class="method-layout">
-              <ol class="method-steps reading">
-                <li><strong>Match patches across frames.</strong> Start with the earliest frame in the recent window and match patches in the order the frames appear.</li>
-                <li><strong>Keep new visual details.</strong> Use strong matches to update the virtual frame. Keep patches with weak matches as separate evidence.</li>
-                <li><strong>Retrieve earlier frames.</strong> Use the anchor frame, updated frame, and retained patches to find relevant video history.</li>
-              </ol>
-              <figure class="framework">
-                <a href="assets/framework.webp" aria-label="Open the full-resolution POT-RAG framework diagram"><img src="assets/framework.webp" width="1700" height="1429" alt="Diagram of progressive patch transport, residual selection, and retrieval from historical frames" loading="lazy"></a>
-              </figure>
-            </div>
-          </div>
-        </details>
-
-        <details class="section comparison-section" id="comparisons" open>
-          <summary><h2>Video Comparisons</h2></summary>
-          <div class="section-content comparison-content">
-            <div class="video-toolbar">
-              <div class="example-options" role="group" aria-label="Video example">
-                <button type="button" data-example="corgi" aria-pressed="true">Corgi <span>45s</span></button>
-                <button type="button" data-example="chef" aria-pressed="false">Chef <span>60s</span></button>
-              </div>
-            </div>
-            <div class="video-stage">
-              <video id="comparison-video" controls playsinline preload="none" poster="assets/corgi-comparison.webp" aria-label="Side-by-side comparison of LongLive-RAG and POT-RAG" src="assets/corgi-comparison.mp4"></video>
-            </div>
-            <div class="playback" hidden>
-              <button type="button" id="video-toggle" class="playback-toggle"><span class="play-symbol" aria-hidden="true"></span><span id="video-toggle-label">Play video</span></button>
-              <input id="seek" type="range" min="0" max="45" step="0.1" value="0" aria-label="Seek comparison video">
-              <output id="timecode" for="seek">0:00 / 0:45</output>
-            </div>
-            <div class="prompt-nav" id="prompt-nav" aria-label="Jump to a prompt segment"></div>
-            <p id="video-status" class="video-status" role="status" hidden></p>
-            <details class="comparison-notes disclosure">
-              <summary>Comparison notes</summary>
-              <div class="reading">
-                <p>Both videos use the Causal-Forcing backbone and switch prompts during generation. The left panel shows LongLive-RAG, labeled Original RAG in the videos. The right panel shows POT-RAG.</p>
-                <p id="scene-description">A corgi walks on a sunny beach, passes behind a pine tree as snow begins, then wears a navy coat.</p>
-              </div>
-            </details>
-            <noscript><p class="reading">Open the <a href="assets/corgi-comparison.mp4">corgi comparison</a> or the <a href="assets/chef-comparison.mp4">chef comparison</a>.</p></noscript>
-          </div>
-        </details>
-
-        <details class="section result-section" id="results">
-          <summary><h2>VBench-Long</h2></summary>
-          <div class="section-content">
-            <p class="reading">We evaluate three backbones on 128 MovieGenBench prompts at 30, 60, and 120 seconds, with a matched 12-frame attention budget. Results are grouped by backbone. Each row reports six VBench-Long metrics and their average rank.</p>
-            <div class="duration-options" role="group" aria-label="Generation duration" hidden>
-              <button type="button" data-duration="30" aria-pressed="true">30s</button>
-              <button type="button" data-duration="60" aria-pressed="false">60s</button>
-              <button type="button" data-duration="120" aria-pressed="false">120s</button>
-            </div>
-            <p class="benchmark-scroll-hint">Scroll sideways to see all metrics.</p>
-            <div data-rank-panel="30">
-                <p class="reading">POT-RAG achieves the lowest average rank across all three backbones in the paper's 30-second comparison. It also records the highest subject and background consistency for each backbone.</p>
-              <div class="benchmark-scroll" tabindex="0" role="region" aria-label="30-second VBench-Long benchmark. Scroll for all metrics.">
-                <table class="data-table benchmark-table">
-                  <caption class="sr-only">30-second VBench-Long scores by backbone and method</caption>
-                  <colgroup><col class="method-column"><col span="6"><col class="rank-column"></colgroup>
-                  <thead><tr>
-                    <th scope="col">Method</th>
-                    <th scope="col">Subject<br>Consistency <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Background<br>Consistency <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Motion<br>Smoothness <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Dynamic<br>Degree <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Aesthetic<br>Quality <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Imaging<br>Quality <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Avg.<br>Rank <span aria-hidden="true">↓</span></th>
-                  </tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Self-Forcing</th><td>96.21</td><td>95.39</td><td>98.39</td><td><strong>52.03</strong></td><td>56.69</td><td>63.31</td><td>4.00</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>97.32</td><td>96.38</td><td>98.59</td><td><span class="metric-second">46.82</span></td><td>56.78</td><td>63.93</td><td>2.83</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>97.04</td><td>96.02</td><td>98.57</td><td>38.85</td><td>56.44</td><td>61.91</td><td>4.50</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">97.57</span></td><td><span class="metric-second">96.56</span></td><td><strong>98.76</strong></td><td>42.24</td><td><span class="metric-second">57.17</span></td><td><span class="metric-second">65.43</span></td><td><span class="metric-second">2.17</span></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>97.83</strong></td><td><strong>96.72</strong></td><td><span class="metric-second">98.65</span></td><td>45.37</td><td><strong>57.65</strong></td><td><strong>66.70</strong></td><td><strong>1.50</strong></td></tr>
-                  </tbody>
-                  <tbody>
-                    <tr><th scope="row">LongLive</th><td>97.35</td><td>96.15</td><td>98.70</td><td>44.74</td><td><strong>59.38</strong></td><td>68.15</td><td>3.33</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>97.27</td><td>96.19</td><td>98.68</td><td><span class="metric-second">48.18</span></td><td>58.69</td><td>67.99</td><td>4.00</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>97.52</td><td><span class="metric-second">96.43</span></td><td><strong>98.82</strong></td><td>41.46</td><td>59.00</td><td>67.61</td><td>3.33</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">97.53</span></td><td>96.39</td><td><span class="metric-second">98.77</span></td><td>44.84</td><td>59.24</td><td><span class="metric-second">68.42</span></td><td><span class="metric-second">2.50</span></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>97.70</strong></td><td><strong>96.57</strong></td><td>98.67</td><td><strong>50.94</strong></td><td><span class="metric-second">59.35</span></td><td><strong>68.83</strong></td><td><strong>1.83</strong></td></tr>
-                  </tbody>
-                  <tbody>
-                    <tr><th scope="row">Causal-Forcing</th><td>94.60</td><td>94.68</td><td>96.56</td><td>73.96</td><td>54.58</td><td>65.53</td><td>4.00</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>93.93</td><td>94.11</td><td>96.21</td><td><strong>90.83</strong></td><td><span class="metric-second">55.42</span></td><td>68.26</td><td>3.17</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>93.52</td><td>93.86</td><td>95.84</td><td><span class="metric-second">84.79</span></td><td>55.03</td><td>66.07</td><td>4.17</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">95.43</span></td><td><span class="metric-second">94.79</span></td><td><span class="metric-second">97.16</span></td><td>82.29</td><td><strong>57.31</strong></td><td><strong>70.07</strong></td><td><span class="metric-second">1.92</span></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>95.99</strong></td><td><strong>95.55</strong></td><td><strong>97.34</strong></td><td>81.30</td><td><strong>57.31</strong></td><td><span class="metric-second">69.34</span></td><td><strong>1.75</strong></td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div data-rank-panel="60">
-                <p class="reading">POT-RAG has the lowest average rank on LongLive and Causal-Forcing. On Self-Forcing, POT-RAG ranks ahead of LongLive-RAG (2.33 versus 2.67) and behind FrameMorrow (1.67).</p>
-              <div class="benchmark-scroll" tabindex="0" role="region" aria-label="60-second VBench-Long benchmark. Scroll for all metrics.">
-                <table class="data-table benchmark-table">
-                  <caption class="sr-only">60-second VBench-Long scores by backbone and method</caption>
-                  <colgroup><col class="method-column"><col span="6"><col class="rank-column"></colgroup>
-                  <thead><tr>
-                    <th scope="col">Method</th>
-                    <th scope="col">Subject<br>Consistency <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Background<br>Consistency <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Motion<br>Smoothness <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Dynamic<br>Degree <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Aesthetic<br>Quality <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Imaging<br>Quality <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Avg.<br>Rank <span aria-hidden="true">↓</span></th>
-                  </tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Self-Forcing</th><td>95.84</td><td>95.27</td><td>98.20</td><td><span class="metric-second">51.72</span></td><td>56.05</td><td>62.22</td><td>5.17</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>97.24</td><td>96.24</td><td>98.58</td><td>46.64</td><td>56.09</td><td>63.28</td><td>4.00</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>96.08</td><td>95.38</td><td>98.24</td><td>41.44</td><td>56.68</td><td>60.81</td><td>5.17</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td>97.60</td><td><span class="metric-second">96.51</span></td><td><span class="metric-second">98.70</span></td><td>44.69</td><td><span class="metric-second">57.19</span></td><td>64.97</td><td>2.67</td></tr>
-                    <tr><th scope="row">+ FrameMorrow</th><td><strong>97.71</strong></td><td>96.45</td><td>98.60</td><td><strong>64.56</strong></td><td><strong>57.27</strong></td><td><strong>68.47</strong></td><td><strong>1.67</strong></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><span class="metric-second">97.66</span></td><td><strong>96.56</strong></td><td><strong>98.72</strong></td><td>43.93</td><td>56.88</td><td><span class="metric-second">66.09</span></td><td><span class="metric-second">2.33</span></td></tr>
-                  </tbody>
-                  <tbody>
-                    <tr><th scope="row">LongLive</th><td>97.13</td><td>95.89</td><td>98.61</td><td>44.56</td><td>58.17</td><td>67.56</td><td>4.67</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>97.00</td><td>95.85</td><td>98.53</td><td><strong>53.36</strong></td><td>57.48</td><td>66.94</td><td>5.08</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>97.17</td><td>96.04</td><td><span class="metric-second">98.73</span></td><td>45.13</td><td>57.48</td><td>67.27</td><td>4.25</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">97.32</span></td><td>96.08</td><td>98.62</td><td>49.90</td><td><span class="metric-second">58.30</span></td><td>67.79</td><td>3.08</td></tr>
-                    <tr><th scope="row">+ FrameMorrow</th><td><span class="metric-second">97.32</span></td><td><span class="metric-second">96.17</span></td><td><strong>98.75</strong></td><td>50.42</td><td><strong>58.75</strong></td><td><span class="metric-second">67.82</span></td><td><span class="metric-second">2.00</span></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>97.50</strong></td><td><strong>96.43</strong></td><td>98.60</td><td><span class="metric-second">51.33</span></td><td><strong>58.75</strong></td><td><strong>68.57</strong></td><td><strong>1.92</strong></td></tr>
-                  </tbody>
-                  <tbody>
-                    <tr><th scope="row">Causal-Forcing</th><td>93.52</td><td>94.12</td><td>95.74</td><td>72.32</td><td>51.24</td><td>62.30</td><td>5.83</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>93.81</td><td>93.78</td><td>96.09</td><td><strong>92.47</strong></td><td>54.42</td><td>67.50</td><td>4.17</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>94.27</td><td>94.18</td><td><span class="metric-second">96.62</span></td><td>78.59</td><td>52.12</td><td>64.25</td><td>4.17</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td>94.29</td><td>94.24</td><td>96.48</td><td>88.20</td><td>54.95</td><td>68.16</td><td>3.17</td></tr>
-                    <tr><th scope="row">+ FrameMorrow</th><td><span class="metric-second">94.54</span></td><td><span class="metric-second">94.28</span></td><td>96.59</td><td><span class="metric-second">89.74</span></td><td><span class="metric-second">56.27</span></td><td><span class="metric-second">68.76</span></td><td><span class="metric-second">2.17</span></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>96.03</strong></td><td><strong>95.56</strong></td><td><strong>97.31</strong></td><td>78.67</td><td><strong>56.93</strong></td><td><strong>69.59</strong></td><td><strong>1.50</strong></td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div data-rank-panel="120">
-                <p class="reading">POT-RAG has the lowest average rank on LongLive and Causal-Forcing and ranks second on Self-Forcing. Across all three backbones, it has the highest aesthetic and imaging quality scores among the methods reported for 120 seconds.</p>
-              <div class="benchmark-scroll" tabindex="0" role="region" aria-label="120-second VBench-Long benchmark. Scroll for all metrics.">
-                <table class="data-table benchmark-table">
-                  <caption class="sr-only">120-second VBench-Long scores by backbone and method</caption>
-                  <colgroup><col class="method-column"><col span="6"><col class="rank-column"></colgroup>
-                  <thead><tr>
-                    <th scope="col">Method</th>
-                    <th scope="col">Subject<br>Consistency <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Background<br>Consistency <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Motion<br>Smoothness <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Dynamic<br>Degree <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Aesthetic<br>Quality <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Imaging<br>Quality <span aria-hidden="true">↑</span></th>
-                    <th scope="col">Avg.<br>Rank <span aria-hidden="true">↓</span></th>
-                  </tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Self-Forcing</th><td>96.12</td><td>95.32</td><td>98.27</td><td>43.39</td><td>55.64</td><td>61.57</td><td>4.17</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>97.15</td><td>96.09</td><td>98.55</td><td><strong>46.29</strong></td><td>55.11</td><td>61.81</td><td>3.17</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>96.92</td><td><strong>96.83</strong></td><td><strong>98.97</strong></td><td>15.23</td><td>52.84</td><td>57.93</td><td>3.50</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td><strong>97.64</strong></td><td>96.40</td><td><span class="metric-second">98.75</span></td><td><span class="metric-second">44.10</span></td><td><span class="metric-second">56.30</span></td><td><span class="metric-second">64.16</span></td><td><strong>2.00</strong></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><span class="metric-second">97.58</span></td><td><span class="metric-second">96.48</span></td><td>98.72</td><td>43.01</td><td><strong>56.66</strong></td><td><strong>65.74</strong></td><td><span class="metric-second">2.17</span></td></tr>
-                  </tbody>
-                  <tbody>
-                    <tr><th scope="row">LongLive</th><td>96.93</td><td>95.64</td><td>98.58</td><td>47.12</td><td><span class="metric-second">57.90</span></td><td><span class="metric-second">66.95</span></td><td>3.42</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>96.81</td><td>95.65</td><td>98.48</td><td><strong>53.59</strong></td><td>56.73</td><td>66.19</td><td>4.00</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>97.17</td><td>95.72</td><td>98.57</td><td>46.03</td><td>56.98</td><td>66.03</td><td>4.00</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">97.22</span></td><td><span class="metric-second">95.88</span></td><td><span class="metric-second">98.62</span></td><td>50.25</td><td>57.57</td><td><span class="metric-second">66.95</span></td><td><span class="metric-second">2.42</span></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>97.43</strong></td><td><strong>96.36</strong></td><td><strong>98.63</strong></td><td><span class="metric-second">51.56</span></td><td><strong>57.92</strong></td><td><strong>68.26</strong></td><td><strong>1.17</strong></td></tr>
-                  </tbody>
-                  <tbody>
-                    <tr><th scope="row">Causal-Forcing</th><td>92.98</td><td><span class="metric-second">94.66</span></td><td>95.41</td><td>63.79</td><td>47.31</td><td>58.23</td><td>4.33</td></tr>
-                    <tr><th scope="row">+ ∞-RoPE</th><td>93.45</td><td>93.56</td><td>95.95</td><td><strong>93.44</strong></td><td>53.47</td><td>66.81</td><td>3.00</td></tr>
-                    <tr><th scope="row">+ Deep Forcing</th><td>93.19</td><td>94.04</td><td>95.60</td><td>76.45</td><td>46.86</td><td>61.58</td><td>4.17</td></tr>
-                    <tr><th scope="row">+ LongLive-RAG</th><td><span class="metric-second">94.38</span></td><td>94.08</td><td><span class="metric-second">96.56</span></td><td><span class="metric-second">90.21</span></td><td><span class="metric-second">54.82</span></td><td><span class="metric-second">68.23</span></td><td><span class="metric-second">2.17</span></td></tr>
-                    <tr class="project-row"><th scope="row">+ POT-RAG (Ours)</th><td><strong>95.95</strong></td><td><strong>95.50</strong></td><td><strong>97.31</strong></td><td>79.24</td><td><strong>56.38</strong></td><td><strong>69.99</strong></td><td><strong>1.33</strong></td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <p class="reading result-note">Bold and underline mark the best and second-best distinct scores within each backbone and duration. Tied scores share the same emphasis. Average rank uses all six metrics, with ties averaged. Lower average rank is better.</p>
-          </div>
-        </details>
+    <!-- Abstract -->
+    <section id="abstract" class="section">
+      <div class="container container-narrow">
+        <div class="section-head">
+          <h2 class="section-title">Abstract</h2>
+        </div>
+        <div class="abstract-body">
+          <p>
+            Retrieval-augmented (RAG) long video generation has attracted growing attention for maintaining temporal coherence under a fixed context window. However, existing retrieval methods rely on <strong>global frame-level embeddings</strong> and task-specific retriever training, which smooth out fine-grained local details and ignore how patches evolve across recent frames.
+          </p>
+          <p>
+            We introduce <strong>POT-RAG</strong>, a <strong>training-free</strong> retrieval framework that builds expressive spatiotemporal queries through <strong>Patch-level Optimal Transport (OT)</strong>. Taking the earliest frame in the recent window as an initial spatial anchor, POT-RAG progressively aligns subsequent frames in chronological order via temporally modulated OT. At each fusion step, source patches are routed by peak transport confidence into strongly matched patches—updating the evolving virtual frame via load-normalized aggregation—and low-confidence residual patches preserved directly as novel visual evidence.
+          </p>
+          <p>
+            Finally, the initial anchor, retained residual tokens, and updated virtual frame are concatenated along the token dimension, mean-pooled, and projected by the frozen retrieval autoencoder into a normalized retrieval query without training any extra parameters. Across <strong>128 MovieGenBench prompts</strong>, three autoregressive backbones (<strong>Self-Forcing</strong>, <strong>LongLive</strong>, and <strong>Causal-Forcing</strong>), and generation horizons up to <strong>120 seconds</strong>, POT-RAG consistently strengthens subject identity, background stability, and long-horizon visual quality.
+          </p>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- Synchronized 3-Way Video Comparisons -->
+    <section id="video-comparisons" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Video Comparisons</h2>
+        </div>
+
+        <div class="sculpt-assembly">
+          <div class="video-shell sculpt-card">
+            <div class="video-selector-bar">
+              <div id="video-demo-tabs" class="teaser-tabs" role="tablist"></div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <select id="playback-speed" class="speed-select" aria-label="Playback speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1.0×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2.0×</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Clean 3-Column Header -->
+            <div class="video-split-header">
+              <div class="video-col-label native">
+                <span id="vid-native-label">Causal-Forcing</span>
+              </div>
+              <div class="video-col-label baseline">
+                <span id="vid-rag-label">+ LongLive-RAG</span>
+              </div>
+              <div class="video-col-label ours">
+                <span id="vid-ours-label">+ POT-RAG (Ours)</span>
+              </div>
+            </div>
+
+            <div class="video-stage">
+              <video id="comparison-video" muted loop playsinline preload="metadata" poster="assets/videos/cf_piano_60s-poster.webp">
+                <source src="assets/videos/cf_piano_60s.mp4" type="video/mp4" />
+              </video>
+              <div class="video-divider-line d1" aria-hidden="true"></div>
+              <div class="video-divider-line d2" aria-hidden="true"></div>
+              <div id="video-buffering" class="video-buffering" aria-hidden="true">
+                <div class="spinner"></div>
+              </div>
+            </div>
+
+            <!-- Minimal Player Controls -->
+            <div class="video-controls">
+              <div class="scrubber-row">
+                <button id="video-play-btn" class="vbtn primary" type="button">Pause</button>
+                <button id="video-restart-btn" class="vbtn" type="button" title="Jump to 0:00">0:00</button>
+                <div class="scrubber-wrap">
+                  <input id="video-scrubber" class="scrubber-input" type="range" min="0" max="60" step="0.1" value="24" aria-label="Seek video timeline" />
+                </div>
+                <span id="video-time" class="time-readout">0:24 / 1:00</span>
+              </div>
+              <div id="video-stages" class="stages-grid" role="group" aria-label="Timeline markers"></div>
+            </div>
+
+            <!-- Prompt & Collapsible Segmented 3-Way Breakdown -->
+            <div id="video-caption-panel" class="video-caption-panel">
+              <div class="video-prompt-row">
+                <span class="caption-key prompt-key">Prompt:</span>
+                <span id="prompt-live-text" class="prompt-live-text"></span>
+              </div>
+              <div id="video-breakdown-wrap" class="video-breakdown-wrap">
+                <div id="video-breakdown" class="video-breakdown">
+                  <div class="bd-row native">
+                    <span id="bd-native-key" class="caption-key bd-key native">Causal-Forcing:</span>
+                    <div id="bd-native-body" class="bd-body"></div>
+                  </div>
+                  <div class="bd-row rag">
+                    <span class="caption-key bd-key rag">LongLive-RAG:</span>
+                    <div id="bd-rag-body" class="bd-body"></div>
+                  </div>
+                  <div class="bd-row ours">
+                    <span class="caption-key bd-key ours">POT-RAG:</span>
+                    <div id="bd-ours-body" class="bd-body"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sculpted Fluid Bezier Curve Trigger (一体成型流体曲线) -->
+          <button id="breakdown-toggle" class="curve-trigger" type="button" aria-expanded="true" aria-controls="video-breakdown-wrap" aria-label="Toggle comparison breakdown" title="Collapse breakdown">
+            <svg class="curve-svg" width="260" height="34" viewBox="0 0 260 34" aria-hidden="true">
+              <path id="curve-fill" />
+              <path id="curve-stroke" fill="none" stroke-width="1" />
+              <g id="curve-dots">
+                <circle class="curve-dot" id="curve-dot-1" cx="121" cy="6" r="1.65" />
+                <circle class="curve-dot" id="curve-dot-2" cx="130" cy="7.8" r="1.8" />
+                <circle class="curve-dot" id="curve-dot-3" cx="139" cy="6" r="1.65" />
+              </g>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Backbone 60s Qualitative Showcase -->
+    <section id="gallery-60s" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">60-Second Qualitative Showcase</h2>
+        </div>
+
+        <div class="filter-bar">
+          <div id="gallery-filters" class="teaser-tabs" role="tablist" aria-label="Filter by backbone">
+            <button class="pill-btn active" data-filter="all" type="button">All <span class="pill-sub">(9)</span></button>
+            <button class="pill-btn" data-filter="causal-forcing" type="button">Causal-Forcing <span class="pill-sub">(3)</span></button>
+            <button class="pill-btn" data-filter="longlive" type="button">LongLive <span class="pill-sub">(3)</span></button>
+            <button class="pill-btn" data-filter="self-forcing" type="button">Self-Forcing <span class="pill-sub">(3)</span></button>
+          </div>
+          <div class="teaser-time-bar" role="group" aria-label="Sync timestamps">
+            <button class="time-chip gallery-global-t" data-time="5" type="button">5s</button>
+            <button class="time-chip gallery-global-t" data-time="15" type="button">15s</button>
+            <button class="time-chip gallery-global-t" data-time="25" type="button">25s</button>
+            <button class="time-chip gallery-global-t" data-time="35" type="button">35s</button>
+            <button class="time-chip gallery-global-t" data-time="45" type="button">45s</button>
+            <button class="time-chip gallery-global-t active" data-time="55" type="button">55s</button>
+          </div>
+        </div>
+
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- Method Overview -->
+    <section id="method" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Method</h2>
+        </div>
+
+        <!-- Full-Width Repaired Framework Figure (v4) -->
+        <div class="figure-card">
+          <div class="figure-img-wrap" title="Click to enlarge" data-lightbox="assets/figures/framework.png" data-caption-html="<strong>Figure 1. Overview of POT-RAG.</strong> (a) Progressive patch-level OT aggregates recent frames <span class='math-cal'>&#119966;</span><sub>rec</sub> into query <span class='math'>q</span><sub>t</sub> to retrieve historical frames <span class='math-cal'>&#119966;</span><sub>his</sub> from <span class='math-cal'>&#8459;</span><sub>t</sub>. (b) Chronological Sinkhorn OT updates the virtual frame <span class='math'>Q</span><sup>(i)</sup> while retaining unmatched patches as residuals <span class='math-cal'>&#8475;</span><sup>(i)</sup>.">
+            <img src="assets/figures/framework.webp" alt="Overview of the POT-RAG progressive patch-level optimal transport retrieval framework" loading="eager" />
+          </div>
+          <p class="figure-caption">
+            <strong>Figure 1. Overview of POT-RAG.</strong>
+            <strong>(a)</strong> Recent frames <span class="math-cal">&#119966;</span><sub>rec</sub> are aggregated via progressive patch-level OT and projected by the frozen retrieval autoencoder into query <span class="math">q</span><sub>t</sub> to retrieve Top-<span class="math">K</span><sub>r</sub> historical frames <span class="math-cal">&#119966;</span><sub>his</sub> from <span class="math-cal">&#8459;</span><sub>t</sub>.
+            <strong>(b)</strong> Starting from <span class="math">Q</span><sup>(0)</sup> = <span class="math">P</span><sub>1</sub>, subsequent frames are aligned chronologically through Sinkhorn OT, partitioned by peak transport confidence into merged and retained residual patches <span class="math-cal">&#8475;</span><sup>(i)</sup>, and combined via load-normalized updates.
+          </p>
+        </div>
+
+        <!-- Motivation Comparison Diagram -->
+        <div class="figure-card">
+          <div class="figure-img-wrap" title="Click to enlarge" data-lightbox="assets/figures/motivation.webp" data-caption-html="<strong>Figure 2.</strong> Comparison of single-frame global pooling and progressive patch-level temporal query construction.">
+            <img src="assets/figures/motivation.webp" alt="Comparison between global frame-level retrieval queries and POT-RAG patch-level temporal queries" loading="lazy" />
+          </div>
+          <p class="figure-caption">
+            <strong>Figure 2.</strong> Comparison of single-frame global pooling and progressive patch-level temporal query construction over recent frames.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spatial OT Transport Heatmaps -->
+    <section id="ot-heatmaps" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Progressive OT Spatial Correspondence</h2>
+        </div>
+
+        <div class="figure-card">
+          <div class="figure-img-wrap" title="Click to enlarge" data-lightbox="assets/figures/ot_heatmaps.webp" data-caption-html="<strong>Figure 3.</strong> Transport mass assigned to the anchor patch (red box) across three chronological fusion steps (Source 1–3) and cumulative response.">
+            <img src="assets/figures/ot_heatmaps.webp" alt="Progressive OT spatial transport heatmaps tracking semantically corresponding animal parts across video frames" loading="lazy" />
+          </div>
+          <p class="figure-caption">
+            <strong>Figure 3.</strong> Transport mass assigned to the queried anchor patch (red box, column 1) across three chronological source frames (columns 2–4) and cumulative response (column 5).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quantitative Benchmarks & Ablations -->
+    <section id="results" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Quantitative Results</h2>
+        </div>
+
+        <!-- VBench-Long Horizon Switcher -->
+        <div class="tabs-bar">
+          <div id="vbench-horizon-tabs" class="segmented" role="tablist" aria-label="Generation horizon">
+            <button class="seg-btn active" data-horizon="30s" type="button">30s</button>
+            <button class="seg-btn" data-horizon="60s" type="button">60s</button>
+            <button class="seg-btn" data-horizon="120s" type="button">120s</button>
+          </div>
+        </div>
+
+        <div class="table-card" style="margin-bottom: 32px;">
+          <div class="table-scroll">
+            <table class="bench" id="vbench-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Subject<br/>Consist. ↑</th>
+                  <th>Background<br/>Consist. ↑</th>
+                  <th>Motion<br/>Smooth. ↑</th>
+                  <th>Dynamic<br/>Degree ↑</th>
+                  <th>Aesthetic<br/>Quality ↑</th>
+                  <th>Imaging<br/>Quality ↑</th>
+                  <th>Avg.<br/>Rank ↓</th>
+                </tr>
+              </thead>
+              <tbody id="vbench-tbody"></tbody>
+            </table>
+          </div>
+          <div id="vbench-caption" class="table-note"></div>
+        </div>
+
+        <!-- Additional Analyses & Ablations Tabs -->
+        <div class="tabs-bar">
+          <div id="analysis-tabs" class="segmented" role="tablist" aria-label="Additional analyses">
+            <button class="seg-btn active" data-panel="panel-ablation" type="button">Query Aggregation Ablation</button>
+            <button class="seg-btn" data-panel="panel-clip-mllm" type="button">CLIP &amp; Exposure</button>
+            <button class="seg-btn" data-panel="panel-stability" type="button">Adjacent-Frame Stability</button>
+          </div>
+        </div>
+
+        <!-- Sub-panel 1: Query Aggregation Ablation -->
+        <div id="panel-ablation" class="sub-panel active">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="bench">
+                <thead>
+                  <tr>
+                    <th>Method (<span class="math">W</span> = 4)</th>
+                    <th>OT</th>
+                    <th>Seq.</th>
+                    <th><span class="math">g</span><sub>i</sub></th>
+                    <th>Subject<br/>Consist. ↑</th>
+                    <th>Background<br/>Consist. ↑</th>
+                    <th>Motion<br/>Smooth. ↑</th>
+                    <th>Dynamic<br/>Degree ↑</th>
+                    <th>Aesthetic<br/>Quality ↑</th>
+                    <th>Imaging<br/>Quality ↑</th>
+                    <th>Avg.<br/>Rank ↓</th>
+                  </tr>
+                </thead>
+                <tbody id="ablation-tbody"></tbody>
+              </table>
+            </div>
+            <div class="table-note">
+              Component ablation at 30s with <span class="math">W</span> = 4 (Table 2 &amp; Table S4). Bold: best; underline: second-best.
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-panel 2: Segment-wise CLIP + MLLM Exposure -->
+        <div id="panel-clip-mllm" class="sub-panel">
+          <div class="analytics-grid">
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="bench">
+                  <thead>
+                    <tr>
+                      <th>Method (30s CLIP ↑)</th>
+                      <th>0–5s</th>
+                      <th>5–10s</th>
+                      <th>10–15s</th>
+                      <th>15–20s</th>
+                      <th>20–25s</th>
+                      <th>25–30s</th>
+                      <th>Avg. ↑</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clip-tbody"></tbody>
+                </table>
+              </div>
+              <div class="table-note">
+                Segment-wise CLIP ViT-B/32 scores at 30s across 128 prompts.
+              </div>
+            </div>
+
+            <div class="mllm-card">
+              <h4>Qwen3-VL-8B Exposure Score (0–5)</h4>
+              <div class="mllm-legend">
+                <span><span class="legend-dot" style="background:#94a3b8;"></span>LongLive-RAG</span>
+                <span><span class="legend-dot" style="background:linear-gradient(90deg,var(--accent),var(--ours));"></span>POT-RAG (Ours)</span>
+              </div>
+              <div id="mllm-bars-root"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-panel 3: Adjacent Frame Stability -->
+        <div id="panel-stability" class="sub-panel">
+          <div class="figure-card">
+            <div class="figure-img-wrap" title="Click to enlarge" data-lightbox="assets/figures/adjacent_diff.webp" data-caption-html="<strong>Adjacent-frame RGB distance</strong> across 30s and 60s sequences.">
+              <img src="assets/figures/adjacent_diff.webp" alt="Adjacent-frame RGB distance curves comparing LongLive-RAG and POT-RAG" loading="lazy" />
+            </div>
+            <p class="figure-caption">
+              Adjacent-frame RGB distance across 30s and 60s sequences.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--
+    ========================================================================
+    BIBTEX SECTION (Uncomment once paper / arXiv is published)
+    ========================================================================
+    <section id="citation" class="section">
+      <div class="container container-narrow">
+        <div class="section-head">
+          <h2 class="section-title">BibTeX</h2>
+        </div>
+        <pre class="bibtex-box">@article{zeng2026potrag,
+  title={POT-RAG: Patch-Level Optimal Transport for Retrieval-Augmented Long Video Generation},
+  author={Zeng, Zhizun and Wang, Dongsheng and Guo, Dandan and Li, Miaoge},
+  journal={arXiv preprint arXiv:XXXX.XXXXX},
+  year={2026}
+}</pre>
+      </div>
+    </section>
+    -->
   </main>
 
-  <footer class="site-footer">
-    <p class="wrap footer-content">Project page for POT-RAG</p>
+  <!-- Distinctive Gradient Closing Footer Band -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand-block">
+        <div class="footer-logo-row">
+          <img class="brand-icon footer-brand-icon" src="assets/icon.svg" alt="" width="28" height="28" />
+          <span class="footer-logo-text">POT-RAG</span>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <a class="footer-top-btn" href="#overview">Top ↑</a>
+      </div>
+    </div>
   </footer>
+
+  <!-- Full-Resolution Image Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full resolution figure viewer">
+    <div class="lightbox-inner">
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close figure viewer">&times;</button>
+      <img id="lightbox-img" src="" alt="" />
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
