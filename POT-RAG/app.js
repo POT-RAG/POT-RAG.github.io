@@ -758,4 +758,50 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
   });
+
+  /* ========================================================================
+     8. One-Click BibTeX Copy Button
+     ======================================================================== */
+  const copyBibBtn = document.getElementById("copy-bibtex-btn");
+  const copyBibText = document.getElementById("copy-bibtex-text");
+  const bibCode = document.getElementById("bibtex-code");
+
+  if (copyBibBtn && bibCode) {
+    const copyIcon = copyBibBtn.querySelector(".copy-icon");
+    const checkIcon = copyBibBtn.querySelector(".check-icon");
+    let copyResetTimer = null;
+
+    function showCopiedState() {
+      copyBibBtn.classList.add("copied");
+      if (copyIcon) copyIcon.style.display = "none";
+      if (checkIcon) checkIcon.style.display = "block";
+      if (copyBibText) copyBibText.textContent = "Copied";
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyBibBtn.classList.remove("copied");
+        if (copyIcon) copyIcon.style.display = "block";
+        if (checkIcon) checkIcon.style.display = "none";
+        if (copyBibText) copyBibText.textContent = "Copy";
+      }, 2000);
+    }
+
+    copyBibBtn.addEventListener("click", async () => {
+      const text = bibCode.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showCopiedState();
+      } catch (_) {}
+    });
+  }
 })();
